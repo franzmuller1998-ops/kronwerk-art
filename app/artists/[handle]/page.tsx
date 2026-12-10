@@ -3,6 +3,7 @@ import type { Metadata } from 'next'
 import FlowBackdrop from '@/components/FlowBackdrop'
 import WorkCard from '@/components/WorkCard'
 import Footer from '@/components/Footer'
+import BackLink from '@/components/BackLink'
 import { getArtist, worksByUser } from '@/lib/works'
 
 type Props = { params: Promise<{ handle: string }> }
@@ -19,6 +20,7 @@ export default async function Artist({ params }: Props) {
     <div className="relative">
       <FlowBackdrop speed={0.18} intensity={0.8} vignette={1.0} />
       <main className="relative z-10 min-h-[100svh] px-6 pb-24 pt-32 md:px-10">
+        <BackLink fallback="/works" className="mb-8" />
         <p className="text-xs uppercase tracking-[.2em] text-white/60">Художник</p>
         <h1 className="font-display mt-3 text-5xl tracking-tight md:text-7xl">{a.name}</h1>
         <p className="mt-3 text-sm text-white/60">@{a.handle} · {works.length} работ</p>

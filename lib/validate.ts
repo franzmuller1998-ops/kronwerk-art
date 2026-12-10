@@ -8,7 +8,7 @@ export function normalizeTelegram(raw: string): string | null {
 }
 export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 export const MIN_PASSWORD = 8
-export const MAX_IMAGE_BYTES = 8 * 1024 * 1024
+export const MAX_IMAGE_BYTES = 15 * 1024 * 1024 // исходник; после загрузки он сжимается до ~250 КБ
 
 export const str = (f: FormData, k: string, max = 500) => String(f.get(k) ?? '').trim().slice(0, max)
 

@@ -7,6 +7,7 @@ import LikeButton from '@/components/LikeButton'
 import ViewTracker from '@/components/ViewTracker'
 import ContactReveal from '@/components/ContactReveal'
 import Footer from '@/components/Footer'
+import BackLink from '@/components/BackLink'
 import { currentUser } from '@/lib/auth'
 import { compact, rub, STATUS, tint } from '@/lib/format'
 import { getContact, getWork, hasLiked } from '@/lib/works'
@@ -29,6 +30,7 @@ export default async function WorkPage({ params }: Props) {
     <div className="relative">
       <FlowBackdrop speed={0.15} intensity={0.7} vignette={1.0} />
       <main className="relative z-10 grid min-h-[100svh] gap-10 px-6 pb-24 pt-28 md:grid-cols-[3fr_2fr] md:gap-16 md:px-10 md:pt-32">
+        <BackLink fallback="/works" className="-mb-4 justify-self-start md:col-span-2 md:-mb-8" />
         <div className="relative flex items-start justify-center rounded-2xl border border-white/15 p-2 md:p-4" style={w.image ? { background: 'rgba(5,6,8,.55)' } : tint(w.id)}>
           {w.image
             // eslint-disable-next-line @next/next/no-img-element
@@ -64,7 +66,7 @@ export default async function WorkPage({ params }: Props) {
             )}
             {mine && <Link href="/studio" className="ul mt-6 inline-block text-xs tracking-[.2em] text-white/70">УПРАВЛЯТЬ В КАБИНЕТЕ</Link>}
           </div>
-          <a href={`mailto:hello@kronwerk.art?subject=${encodeURIComponent(`Жалоба на работу #${w.id}`)}`} className="ul mt-10 inline-block text-xs text-white/40 hover:text-white/70">Пожаловаться на работу</a>
+          <a href={`mailto:kronwerk-art@gmail.com?subject=${encodeURIComponent(`Жалоба на работу #${w.id}`)}`} className="ul mt-10 inline-block text-xs text-white/40 hover:text-white/70">Пожаловаться на работу</a>
         </div>
       </main>
       {!mine && <ViewTracker workId={w.id} />}

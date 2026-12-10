@@ -8,7 +8,7 @@ import './globals.css'
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.SITE_URL ?? 'http://localhost:3000'),
   title: { default: 'KRONWERK Art', template: '%s · KRONWERK Art' },
-  description: 'Платформа, где искусство соревнуется, получает признание и продаётся.',
+  description: 'Там, где искусство получает признание и уходит с торгов.',
   openGraph: { siteName: 'KRONWERK Art', locale: 'ru_RU', type: 'website' },
 }
 

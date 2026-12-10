@@ -4,13 +4,13 @@ import fs from 'node:fs/promises'
 import path from 'node:path'
 import { redirect } from 'next/navigation'
 import { revalidatePath } from 'next/cache'
-import sharp from 'sharp'
 import { createSession, currentUser, destroySession } from '@/lib/auth'
 import { getDb, UPLOAD_DIR } from '@/lib/db'
 import { clientIp, rateLimit } from '@/lib/rate'
 import { HANDLE_RE, MAX_IMAGE_BYTES, MIN_PASSWORD, normalizeTelegram, safeNext, sniffImage, str } from '@/lib/validate'
 import { hashPassword, verifyPassword } from '@/lib/password.mjs'
 import { STATUS, type Status } from '@/lib/format'
+import { compressToWebp, FULL_IMAGE, THUMB_IMAGE } from '@/lib/image'
 
 export type FormState = { errors?: Record<string, string>; values?: Record<string, string>; message?: string } | null
 const fail = (errors: Record<string, string>, f: FormData, skip: string[] = []): FormState => ({
@@ -30,7 +30,6 @@ export async function register(_: FormState, f: FormData): Promise<FormState> {
   if (!HANDLE_RE.test(handle)) e.handle = '3–24 символа: латиница, цифры, точка, _ и -'
   if (!contact) e.contact = 'Укажите Telegram в формате @username (от 5 символов: латиница, цифры, _)'
   if (password.length < MIN_PASSWORD) e.password = `Минимум ${MIN_PASSWORD} символов`
-  if (f.get('adult') !== 'on') e.adult = 'Платформа только для совершеннолетних'
   if (f.get('consent') !== 'on') e.consent = 'Нужно согласие на обработку персональных данных'
   if (Object.keys(e).length) return fail(e, f, ['password'])
 
@@ -82,17 +81,19 @@ export async function createWork(_: FormState, f: FormData): Promise<FormState> 
   if (f.get('rights') !== 'on') e.rights = 'Подтвердите, что вы автор или у вас есть права на публикацию'
   let buf: Buffer | null = null
   if (!(file instanceof File) || file.size === 0) e.image = 'Загрузите фото работы'
-  else if (file.size > MAX_IMAGE_BYTES) e.image = 'Файл больше 8 МБ'
+  else if (file.size > MAX_IMAGE_BYTES) e.image = 'Файл больше 15 МБ'
   else { buf = Buffer.from(await file.arrayBuffer()); if (!sniffImage(buf)) e.image = 'Нужен JPEG, PNG или WebP' }
   if (Object.keys(e).length || !buf) return fail(e, f)
 
-  // Нормализуем: убираем EXIF (в нём бывает геопозиция), поворачиваем по ориентации, делаем WebP 1600 + превью 640.
+  // Сжимаем до ~250 КБ и сохраняем в WebP (lib/image.ts): подбираем качество и размер, убираем EXIF (в нём бывает геопозиция),
+  // поворачиваем по ориентации. Превью для карточек (~70 КБ) делаем отдельно.
   const name = crypto.randomBytes(12).toString('hex')
   try {
-    const img = () => sharp(buf!, { limitInputPixels: 80_000_000 }).rotate()
+    const full = await compressToWebp(buf, FULL_IMAGE)
+    const thumb = await compressToWebp(buf, THUMB_IMAGE)
     await fs.mkdir(UPLOAD_DIR, { recursive: true })
-    await img().resize({ width: 1600, height: 1600, fit: 'inside', withoutEnlargement: true }).webp({ quality: 82 }).toFile(path.join(UPLOAD_DIR, `${name}.webp`))
-    await img().resize({ width: 640, height: 800, fit: 'inside', withoutEnlargement: true }).webp({ quality: 78 }).toFile(path.join(UPLOAD_DIR, `${name}-t.webp`))
+    await fs.writeFile(path.join(UPLOAD_DIR, `${name}.webp`), full.buffer)
+    await fs.writeFile(path.join(UPLOAD_DIR, `${name}-t.webp`), thumb.buffer)
   } catch {
     return fail({ image: 'Не удалось обработать изображение. Попробуйте другой файл.' }, f)
   }

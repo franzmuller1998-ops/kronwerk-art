@@ -3,6 +3,7 @@ import type { Metadata } from 'next'
 import FlowBackdrop from '@/components/FlowBackdrop'
 import { LoginForm } from '@/components/AuthForms'
 import Footer from '@/components/Footer'
+import BackLink from '@/components/BackLink'
 import { currentUser } from '@/lib/auth'
 import { safeNext } from '@/lib/validate'
 
@@ -15,6 +16,7 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
     <div className="relative">
       <FlowBackdrop speed={0.2} intensity={0.9} vignette={1.0} />
       <main className="relative z-10 min-h-[100svh] px-6 pb-24 pt-32 md:flex md:flex-col md:items-center md:px-10">
+        <BackLink fallback="/" className="mb-8 md:self-start" />
         <h1 className="font-display text-5xl tracking-tight md:text-center md:text-7xl">Войти</h1>
         <div className="mt-12 w-full max-w-xl"><LoginForm next={next || undefined} /></div>
       </main>

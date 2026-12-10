@@ -68,7 +68,6 @@ export function RegisterForm({ next }: { next?: string }) {
       </div>
       {/* Honeypot: за пределами экрана, для клавиатуры и скринридеров скрыто; заполняют его только боты. */}
       <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden className="absolute -left-[9999px] h-px w-px opacity-0" />
-      <Check name="adult" err={e.adult}>Мне есть 18 лет</Check>
       <Check name="consent" err={e.consent}>Согласен(на) на обработку персональных данных и принимаю <Link href="/rules" className="ul text-white">правила платформы</Link></Check>
       {s?.message && <p role="alert" className="text-xs text-[#ff9a9a]">{s.message}</p>}
       <div className="flex flex-wrap items-center gap-6">

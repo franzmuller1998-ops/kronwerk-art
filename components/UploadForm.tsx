@@ -3,22 +3,29 @@ import { useActionState, useState } from 'react'
 import { createWork, type FormState } from '@/app/actions'
 import { STATUS, type Status } from '@/lib/format'
 import { Choice, Err, input, label } from './FormParts'
+import { MAX_IMAGE_BYTES } from '@/lib/validate'
 
 export default function UploadForm() {
   const [s, action, pending] = useActionState<FormState, FormData>(createWork, null)
   const e = s?.errors ?? {}, v = s?.values ?? {}
   const [status, setStatus] = useState<Status>((v.status as Status) || 'available')
   const [preview, setPreview] = useState<string | null>(null)
+  const [tooBig, setTooBig] = useState(false)
 
   return (
     <form action={action} noValidate className="grid gap-10">
       <div>
         <label htmlFor="image" className={label}>Фото работы</label>
-        <p className="-mt-1 mb-3 text-xs text-white/50">JPEG, PNG или WebP до 8 МБ. Метаданные (EXIF, геопозиция) мы удалим.</p>
+        <p className="-mt-1 mb-3 text-xs text-white/50">JPEG, PNG или WebP до 15 МБ. Мы сожмём фото до ~250 КБ и сохраним в WebP; метаданные (EXIF, геопозиция) удалим.</p>
         <input id="image" name="image" type="file" accept="image/jpeg,image/png,image/webp" aria-invalid={!!e.image || undefined}
-          onChange={(ev) => { const f = ev.target.files?.[0]; setPreview(f ? URL.createObjectURL(f) : null) }}
+          onChange={(ev) => {
+            const f = ev.target.files?.[0]
+            // Слишком большой файл отсекаем здесь: сервер отвергает тело запроса больше лимита ещё до наших проверок.
+            if (f && f.size > MAX_IMAGE_BYTES) { ev.target.value = ''; setPreview(null); setTooBig(true); return }
+            setTooBig(false); setPreview(f ? URL.createObjectURL(f) : null)
+          }}
           className="block w-full text-sm text-white/70 file:mr-4 file:cursor-pointer file:rounded-full file:border file:border-white/40 file:bg-transparent file:px-5 file:py-2 file:text-xs file:tracking-[.2em] file:text-white hover:file:border-white" />
-        <Err id="image-err" msg={e.image} />
+        <Err id="image-err" msg={tooBig ? `Файл больше ${MAX_IMAGE_BYTES / 1024 / 1024} МБ. Выберите фото поменьше.` : e.image} />
         {/* eslint-disable-next-line @next/next/no-img-element */}
         {preview && <img src={preview} alt="Предпросмотр" className="mt-6 max-h-72 rounded-2xl border border-white/15" />}
       </div>

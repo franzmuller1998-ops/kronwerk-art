@@ -5,7 +5,7 @@ const config: NextConfig = {
   poweredByHeader: false,
   devIndicators: false, // убирает плавающую иконку Next.js в dev-режиме
   serverExternalPackages: ['better-sqlite3', 'sharp'],
-  experimental: { serverActions: { bodySizeLimit: '10mb' } },
+  experimental: { serverActions: { bodySizeLimit: '16mb' } },
   async headers() {
     return [{
       source: '/:path*',

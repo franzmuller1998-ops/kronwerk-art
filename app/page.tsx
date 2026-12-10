@@ -36,7 +36,7 @@ export default async function Home() {
               <path className="max-md:hidden" pathLength={1} d="M30 42 C220 34 470 50 700 40 C760 37 800 40 850 40 L855 63 L847 75 L867 69 L878 69 L888 83 L898 69 L909 69 L929 75 L921 63 L926 40 L990 40" />
             </svg>
           </h1>
-          <p className="mt-9 max-w-xs text-sm leading-relaxed text-white/70 md:mt-10 md:text-base">Платформа, где искусство соревнуется, получает признание и продаётся.</p>
+          <p className="mt-9 max-w-xs text-sm leading-relaxed text-white/70 md:mt-10 md:text-base">Там, где искусство получает признание и уходит с торгов.</p>
           <Magnetic className="mt-8 inline-block">
             <Link href={user ? '/studio/new' : '/register'} className="inline-flex items-center gap-3 rounded-full border border-white/70 px-7 py-2.5 text-sm transition-colors hover:border-white hover:bg-white hover:text-[#050608]">
               {user ? 'Опубликовать' : 'Присоединиться'} <span aria-hidden>→</span>

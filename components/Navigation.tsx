@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import ColorFlow from './ColorFlow'
 import CustomCursor from './CustomCursor'
+import { trackPage } from '@/lib/navStack'
 
 type MenuLink = { label: string; href: string; color: string; accent?: boolean; external?: boolean }
 // Бургер-меню: Войти (для вошедшего: Кабинет), Работы, Маркет, KRONWERK music. Первая (accent) ссылка всегда цветная.
@@ -14,8 +15,8 @@ const menuFor = (user: boolean): MenuLink[] => [
   { label: 'Маркет', href: '/works?sale=1', color: '#ff8a1f' },
   { label: 'KRONWERK music', href: 'https://kronwerk-music.ru/', color: '#1d4dff', external: true },
 ]
-const Logo = () => (
-  <Link href="/" className="font-display block leading-[.95]"><b className="text-[15px] font-bold tracking-tight">KRONWERK</b><span className="block text-[15px] font-light tracking-wide">Art</span></Link>
+const Logo = ({ onClick }: { onClick?: () => void }) => (
+  <Link href="/" onClick={onClick} className="font-display block leading-[.95]"><b className="text-[15px] font-bold tracking-tight">KRONWERK</b><span className="block text-[15px] font-light tracking-wide">Art</span></Link>
 )
 
 export default function Navigation({ signedIn = false }: { signedIn?: boolean }) {
@@ -26,7 +27,7 @@ export default function Navigation({ signedIn = false }: { signedIn?: boolean })
   const reduceMotion = useReducedMotion()
 
   // Close on any route change (logo link, browser back/forward), not only on menu item clicks.
-  useEffect(() => { setOpen(false) }, [pathname])
+  useEffect(() => { setOpen(false); trackPage(pathname) }, [pathname])
 
   useEffect(() => {
     // mouseleave never fires when the menu unmounts under the cursor, so reset the hover colour here.
@@ -64,13 +65,13 @@ export default function Navigation({ signedIn = false }: { signedIn?: boolean })
           <motion.div id="site-menu" role="dialog" aria-modal="true" aria-label="Меню" className="fixed inset-0 z-50 bg-[#050608]" initial={{ clipPath: 'inset(0 0 100% 0)' }} animate={{ clipPath: 'inset(0 0 0% 0)' }} exit={{ clipPath: 'inset(0 0 100% 0)' }} transition={{ duration: reduceMotion ? 0 : 0.5, ease: [0.76, 0, 0.24, 1] }}>
             <ColorFlow palette="art" colors={hover ? [hover, hover, '#7a3cff', '#00d5ff'] : undefined} className="absolute inset-0 opacity-80" />
             <div className="relative flex h-full flex-col justify-between px-6 py-6 md:px-10">
-              <div className="flex items-start justify-between"><Logo /><button onClick={() => setOpen(false)} className="text-[13px] tracking-widest">ЗАКРЫТЬ ✕</button></div>
+              <div className="flex items-start justify-between"><Logo onClick={() => setOpen(false)} /><button onClick={() => setOpen(false)} className="text-[13px] tracking-widest">ЗАКРЫТЬ ✕</button></div>
               <ul className="space-y-[1vw]">
                 {menu.map(({ label, href, color, accent, external }, i) => (
                   <li key={href} onMouseEnter={() => setHover(color)} onMouseLeave={() => setHover(null)}>
                     {(() => {
-                      // длинное название на телефоне чуть мельче, чтобы не вылезало за экран
-                      const cls = `font-display group flex items-baseline gap-[3vw] leading-[1.05] tracking-tight md:text-[7vw] ${label.length > 10 ? 'text-[7.6vw]' : 'text-[10vw]'}`
+                      // одинаковый размер у всех вкладок; 8.8vw подобран так, чтобы самая длинная («KRONWERK MUSIC») помещалась с экрана 320 px
+                      const cls = `font-display group flex items-baseline gap-[3vw] leading-[1.05] tracking-tight text-[8.8vw] md:text-[7vw]`
                       const inner = (
                         <>
                           <span className="text-[.35em] font-light text-white/50">0{i + 1}</span>
@@ -85,7 +86,10 @@ export default function Navigation({ signedIn = false }: { signedIn?: boolean })
                   </li>
                 ))}
               </ul>
-              <div className="text-xs text-white/50"><a href="mailto:hello@kronwerk.art" className="ul">hello@kronwerk.art</a></div>
+              <div className="grid gap-1 text-xs text-white/50">
+                <a href="mailto:kronwerk-art@gmail.com" className="ul justify-self-start">kronwerk-art@gmail.com</a>
+                <a href="tel:+79011079360" className="ul justify-self-start">8 901 107 93 60 Георгий</a>
+              </div>
             </div>
           </motion.div>
         )}
