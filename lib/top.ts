@@ -16,6 +16,7 @@ function compute(day: string, limit: number) {
       (SELECT COUNT(*) FROM likes l WHERE l.work_id = w.id AND l.created_at >= ?) * ${LIKE_WEIGHT}
       + (SELECT COUNT(*) FROM views v WHERE v.work_id = w.id AND v.day = ?) AS score
     FROM works w
+    WHERE w.publication = 'published'
     ORDER BY score DESC, w.likes_count DESC, w.created_at DESC, w.id DESC
     LIMIT ?`).all(since, day, limit) as { id: number; score: number }[]
   const at = Math.floor(Date.now() / 1000)
@@ -34,5 +35,5 @@ export function getTop(day = dayKey(), limit = 4): TopItem[] {
   return db.prepare(`
     SELECT w.*, u.name AS author_name, u.handle AS author_handle, t.rank, t.score
     FROM top_daily t JOIN works w ON w.id = t.work_id JOIN users u ON u.id = w.user_id
-    WHERE t.day = ? ORDER BY t.rank LIMIT ?`).all(day, limit) as TopItem[]
+    WHERE t.day = ? AND w.publication = 'published' ORDER BY t.rank LIMIT ?`).all(day, limit) as TopItem[]
 }

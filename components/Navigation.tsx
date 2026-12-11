@@ -7,12 +7,13 @@ import ColorFlow from './ColorFlow'
 import CustomCursor from './CustomCursor'
 import { trackPage } from '@/lib/navStack'
 
-type MenuLink = { label: string; href: string; color: string; accent?: boolean; external?: boolean }
-// Бургер-меню: Войти (для вошедшего: Кабинет), Галерея, Маркет, KRONWERK music. Первая (accent) ссылка всегда цветная.
+type MenuLink = { label: string; href: string; color: string; accent?: boolean; external?: boolean; disabled?: boolean }
+// Бургер-меню: Войти/Кабинет, Аукцион (скоро), Галерея, Маркет, KRONWERK music.
 // Цвета взяты с главного фото (приглушённая сепия) и осветлены ровно настолько, чтобы читались на тёмном:
 // золотистый песок, мрамор Давида, глиняная терракота, выцветший красный плащ.
 const menuFor = (user: boolean): MenuLink[] => [
   user ? { label: 'Кабинет', href: '/studio', color: '#d9a56f', accent: true } : { label: 'Войти', href: '/login', color: '#d9a56f', accent: true },
+  { label: 'Аукцион', href: '#auction-soon', color: '#ffffff', disabled: true },
   { label: 'Галерея', href: '/works', color: '#ecd5b6' },
   { label: 'Маркет', href: '/works?sale=1', color: '#c98457' },
   { label: 'KRONWERK music', href: 'https://kronwerk-music.ru/', color: '#bd6a4c', external: true },
@@ -49,7 +50,7 @@ export default function Navigation({ signedIn = false }: { signedIn?: boolean })
         <nav className="flex items-center gap-8 text-[13px]">
           {signedIn
             ? <Link href="/studio/new" className="rounded-full border border-white/70 px-4 py-1.5 text-white transition-colors hover:border-white hover:bg-white hover:text-[#050608]">Опубликовать</Link>
-            : <Link href="/register" className="rounded-full border border-white/70 px-4 py-1.5 text-white transition-colors hover:border-white hover:bg-white hover:text-[#050608]">Присоединиться</Link>}
+            : <Link href="/register" className="rounded-full border border-white/70 px-4 py-1.5 text-white transition-colors hover:border-white hover:bg-white hover:text-[#050608]">Регистрация</Link>}
           {/* Аукцион: полупрозрачный, не кликается, подпись «скоро» под ним */}
           <span aria-disabled="true" className="relative hidden cursor-default select-none text-white/40 [text-shadow:0_0_8px_rgba(5,6,8,.9)] md:block">
             Аукцион
@@ -69,18 +70,20 @@ export default function Navigation({ signedIn = false }: { signedIn?: boolean })
             <div className="relative flex h-full flex-col justify-between px-6 py-6 md:px-10">
               <div className="flex items-start justify-between"><Logo onClick={() => setOpen(false)} /><button onClick={() => setOpen(false)} className="text-[13px] tracking-widest">ЗАКРЫТЬ ✕</button></div>
               <ul className="space-y-[1vw]">
-                {menu.map(({ label, href, color, accent, external }, i) => (
-                  <li key={href} onMouseEnter={() => setHover(color)} onMouseLeave={() => setHover(null)}>
+                {menu.map(({ label, href, color, accent, external, disabled }, i) => (
+                  <li key={href} onMouseEnter={() => !disabled && setHover(color)} onMouseLeave={() => !disabled && setHover(null)}>
                     {(() => {
                       // одинаковый размер у всех вкладок; 8.8vw подобран так, чтобы самая длинная («KRONWERK MUSIC») помещалась с экрана 320 px
                       const cls = `font-display group flex items-baseline gap-[3vw] leading-[1.05] tracking-tight text-[8.8vw] md:text-[7vw]`
                       const inner = (
                         <>
                           <span className="text-[.35em] font-light text-white/50">0{i + 1}</span>
-                          <span data-cursor="lg" className={`transition-colors duration-500 group-hover:text-[var(--c)] ${accent ? 'text-[var(--c)]' : ''}`}>{label.toUpperCase()}</span>
+                          <span data-cursor="lg" className={`transition-colors duration-500 ${disabled ? 'text-white/35' : `group-hover:text-[var(--c)] ${accent ? 'text-[var(--c)]' : ''}`}`}>{label.toUpperCase()}</span>
+                          {disabled && <span className="ml-1 self-center text-[.16em] font-sans font-normal uppercase tracking-[.15em] text-white/35">скоро</span>}
                           {external && <span className="sr-only"> (откроется в новой вкладке)</span>}
                         </>
                       )
+                      if (disabled) return <div aria-disabled="true" className={`${cls} cursor-default select-none opacity-70`}>{inner}</div>
                       return external
                         ? <a href={href} target="_blank" rel="noopener noreferrer" onClick={() => setOpen(false)} className={cls} style={{ ['--c' as string]: color }}>{inner}</a>
                         : <Link href={href} onClick={() => setOpen(false)} className={cls} style={{ ['--c' as string]: color }}>{inner}</Link>

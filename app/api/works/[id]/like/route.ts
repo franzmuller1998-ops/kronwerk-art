@@ -10,7 +10,7 @@ export async function POST(_: Request, { params }: { params: Promise<{ id: strin
   if (!user) return Response.json({ error: 'auth' }, { status: 401 })
   if (!rateLimit(`like:${user.id}`, 40, 60_000)) return Response.json({ error: 'rate' }, { status: 429 })
   const id = Number((await params).id), db = getDb()
-  if (!db.prepare('SELECT 1 FROM works WHERE id = ?').get(id)) return Response.json({ error: 'not_found' }, { status: 404 })
+  if (!db.prepare('SELECT 1 FROM works WHERE id = ? AND publication = \'published\'').get(id)) return Response.json({ error: 'not_found' }, { status: 404 })
   const toggle = db.transaction(() => {
     const del = db.prepare('DELETE FROM likes WHERE user_id = ? AND work_id = ?').run(user.id, id)
     if (del.changes) { db.prepare('UPDATE works SET likes_count = MAX(likes_count - 1, 0) WHERE id = ?').run(id); return false }

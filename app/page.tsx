@@ -60,7 +60,7 @@ export default async function Home() {
           <Magnetic className="mt-7 inline-block md:mt-9">
             <Link href={user ? '/studio/new' : '/register'}
               className="inline-flex w-[58vw] min-w-[200px] max-w-[280px] items-center justify-center gap-3 rounded-full bg-gradient-to-r from-[#b85a26] to-[#7d2f1b] py-4 text-[15px] font-medium text-white shadow-[0_10px_34px_-10px_rgba(184,90,38,.75)] transition-[filter,transform] duration-300 hover:brightness-110 md:w-auto md:max-w-none md:px-10 md:text-base">
-              {user ? 'Опубликовать' : 'Присоединиться'} <span aria-hidden>→</span>
+              {user ? 'Опубликовать' : 'Регистрация'} <span aria-hidden>→</span>
             </Link>
           </Magnetic>
           <ScrollLink to="top-day" className="mt-6 flex items-center gap-3 self-center text-[15px] text-white/80 [text-shadow:0_1px_10px_rgba(0,0,0,.7)] transition-colors hover:text-white md:self-start">
@@ -71,7 +71,7 @@ export default async function Home() {
         <div aria-hidden className="pointer-events-none absolute inset-x-6 bottom-0 z-30 h-px bg-white/[.12] md:inset-x-10" />
       </section>
 
-      <section className="relative shrink-0 bg-[#050608]/60 px-6 py-5 backdrop-blur-sm md:px-10 md:py-7">
+      <section className="relative hidden shrink-0 bg-[#050608]/60 px-6 py-5 backdrop-blur-sm md:block md:px-10 md:py-7">
         <ul className="grid grid-cols-3 gap-3 md:gap-8 md:divide-x md:divide-white/15">
           {[
             [<Gavel key="a" />, 'Аукцион', 'Торги за оригиналы', 'Скоро'],

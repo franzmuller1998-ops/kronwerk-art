@@ -2,6 +2,7 @@ import Database from 'better-sqlite3'
 import fs from 'node:fs'
 import path from 'node:path'
 import { SCHEMA } from './schema.mjs'
+import { migrate } from './migrations.mjs'
 
 export const DATA_DIR = process.env.DATA_DIR ?? path.join(process.cwd(), 'data')
 export const UPLOAD_DIR = path.join(DATA_DIR, 'uploads')
@@ -14,6 +15,7 @@ export function getDb(): Database.Database {
     fs.mkdirSync(UPLOAD_DIR, { recursive: true })
     const db = new Database(path.join(DATA_DIR, 'kronwerk-art.db'))
     db.exec(SCHEMA)
+    try { migrate(db, { backupDir: path.join(DATA_DIR, 'backups') }) } catch (e) { db.close(); throw e }
     g.__kwArtDb = db
   }
   return g.__kwArtDb

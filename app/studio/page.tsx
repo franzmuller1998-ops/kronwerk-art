@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: 'Кабинет' }
 export default async function Studio() {
   const user = await currentUser()
   if (!user) redirect('/login?next=/studio')
-  const works = worksByUser(user.id)
+  const works = worksByUser(user.id, true)
   return (
     <div className="relative">
       <FlowBackdrop speed={0.15} intensity={0.7} vignette={1.0} />
@@ -21,7 +21,7 @@ export default async function Studio() {
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div>
             <h1 className="font-display text-5xl tracking-tight md:text-7xl">Кабинет</h1>
-            <p className="mt-3 text-sm text-white/70">{user.name} · <Link href={`/artists/${user.handle}`} className="ul">публичный профиль</Link> · контакт для покупателей: {user.contact}</p>
+            <p className="mt-3 text-sm text-white/70">{user.name} · <Link href={`/artists/${user.handle}`} className="ul">публичный профиль</Link> · контакт для покупателей: {user.contact}{user.role === 'admin' && <> · <Link href="/admin" className="ul">админ-панель</Link></>}</p>
           </div>
           <Link href="/studio/new" className="rounded-full border border-white/70 px-7 py-2.5 text-sm transition-colors hover:border-white hover:bg-white hover:text-[#050608]">Опубликовать</Link>
         </div>

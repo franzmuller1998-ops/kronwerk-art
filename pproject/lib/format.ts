@@ -1,0 +1,19 @@
+export const rub = (n: number) => `${new Intl.NumberFormat('ru-RU').format(n).replace(/\u00a0/g, ' ')} ₽`
+
+/** 12400 → 12.4K, 1250000 → 1.3M */
+export const compact = (n: number) =>
+  n >= 1e6 ? `${(n / 1e6).toFixed(1).replace(/\.0$/, '')}M` : n >= 1e3 ? `${(n / 1e3).toFixed(1).replace(/\.0$/, '')}K` : String(n)
+
+export const STATUS = {
+  not_for_sale: 'Не продаётся',
+  available: 'В продаже',
+  reserved: 'Забронировано',
+  sold: 'Продано',
+} as const
+export type Status = keyof typeof STATUS
+
+// Цвета плейсхолдера карточки, пока фото не загрузилось или его нет: сепия главного фото (как палитра photo в ColorFlow).
+const TINTS = ['#7a4429', '#a8734c', '#c1885a', '#bd6a4c']
+export const tint = (i: number) => ({
+  backgroundImage: `radial-gradient(80% 60% at 20% 18%,${TINTS[i % 4]}cc,transparent),radial-gradient(70% 60% at 82% 85%,${TINTS[(i + 2) % 4]}88,transparent)`,
+})

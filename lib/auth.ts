@@ -8,7 +8,7 @@ const TTL = 30 * 24 * 3600
 const sha = (s: string) => crypto.createHash('sha256').update(s).digest('hex')
 const now = () => Math.floor(Date.now() / 1000)
 
-export type SessionUser = { id: number; email: string; handle: string; name: string; contact: string }
+export type SessionUser = { id: number; email: string; handle: string; name: string; contact: string; role: 'user' | 'admin' }
 
 export async function createSession(userId: number) {
   const token = crypto.randomBytes(32).toString('base64url')
@@ -24,8 +24,8 @@ export const currentUser = cache(async (): Promise<SessionUser | null> => {
   if (!token) return null
   return (
     (getDb()
-      .prepare(`SELECT u.id, u.email, u.handle, u.name, u.contact FROM sessions s JOIN users u ON u.id = s.user_id
-                WHERE s.token_hash = ? AND s.expires_at > ?`)
+      .prepare(`SELECT u.id, u.email, u.handle, u.name, u.contact, u.role FROM sessions s JOIN users u ON u.id = s.user_id
+                WHERE s.token_hash = ? AND s.expires_at > ? AND u.banned_at IS NULL`)
       .get(sha(token), now()) as SessionUser | undefined) ?? null
   )
 })

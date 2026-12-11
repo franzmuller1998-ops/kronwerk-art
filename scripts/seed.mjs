@@ -4,12 +4,14 @@ import Database from 'better-sqlite3'
 import fs from 'node:fs'
 import path from 'node:path'
 import { SCHEMA } from '../lib/schema.mjs'
+import { migrate } from '../lib/migrations.mjs'
 import { hashPassword } from '../lib/password.mjs'
 
 const dir = process.env.DATA_DIR ?? path.join(process.cwd(), 'data')
 fs.mkdirSync(path.join(dir, 'uploads'), { recursive: true })
 const db = new Database(path.join(dir, 'kronwerk-art.db'))
 db.exec(SCHEMA)
+migrate(db)
 if (db.prepare('SELECT COUNT(*) c FROM users').get().c && !process.argv.includes('--force')) {
   console.log('В базе уже есть пользователи. Добавьте --force, если это точно тестовая база.')
   process.exit(0)

@@ -12,6 +12,10 @@ export const STATUS = {
 } as const
 export type Status = keyof typeof STATUS
 
+// Публикация на сайте: отдельное поле от статуса продажи.
+export const PUBLICATION = { published: 'Опубликовано', hidden: 'Скрыто' } as const
+export type Publication = keyof typeof PUBLICATION
+
 // Цвета плейсхолдера карточки, пока фото не загрузилось или его нет: сепия главного фото (как палитра photo в ColorFlow).
 const TINTS = ['#7a4429', '#a8734c', '#c1885a', '#bd6a4c']
 export const tint = (i: number) => ({

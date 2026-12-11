@@ -18,9 +18,9 @@ RUN mkdir -p /data && chown node:node /data
 COPY --from=build --chown=node:node /app/.next/standalone ./
 COPY --from=build --chown=node:node /app/.next/static ./.next/static
 COPY --from=build --chown=node:node /app/public ./public
-# для демо-данных: docker compose run --rm app node scripts/seed.mjs
+# скрипты: seed (демо-данные), backup-db, create-admin; им нужны lib/schema.mjs, migrations.mjs, password.mjs
 COPY --from=build --chown=node:node /app/scripts ./scripts
-COPY --from=build --chown=node:node /app/lib/schema.mjs /app/lib/password.mjs ./lib/
+COPY --from=build --chown=node:node /app/lib/schema.mjs /app/lib/migrations.mjs /app/lib/password.mjs ./lib/
 USER node
 VOLUME /data
 EXPOSE 3000

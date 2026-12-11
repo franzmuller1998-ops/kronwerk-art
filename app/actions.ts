@@ -46,12 +46,13 @@ export async function register(_: FormState, f: FormData): Promise<FormState> {
 export async function login(_: FormState, f: FormData): Promise<FormState> {
   const ip = await clientIp(), handle = str(f, 'handle', 40).toLowerCase().replace(/^@/, '')
   if (!rateLimit(`login:${ip}`, 10, 600_000) || !rateLimit(`login:${handle}`, 8, 600_000)) return { message: 'Слишком много попыток. Подождите несколько минут.' }
-  const row = getDb().prepare('SELECT id, password_hash FROM users WHERE handle = ?').get(handle) as { id: number; password_hash: string } | undefined
+  const row = getDb().prepare('SELECT id, password_hash, role, banned_at FROM users WHERE handle = ?').get(handle) as { id: number; password_hash: string; role: string; banned_at: number | null } | undefined
   // одинаковый ответ и для «нет такого ника», и для «неверный пароль»
   const ok = row ? await verifyPassword(String(f.get('password') ?? ''), row.password_hash) : (await hashPassword('x'), false)
-  if (!row || !ok) return { message: 'Неверный ник или пароль', values: { handle } }
+  // заблокированному отвечаем так же, как при неверном пароле
+  if (!row || !ok || row.banned_at) return { message: 'Неверный ник или пароль', values: { handle } }
   await createSession(row.id)
-  redirect(safeNext(str(f, 'next', 200)))
+  redirect(safeNext(str(f, 'next', 200), row.role === 'admin' ? '/admin' : '/studio'))
 }
 
 export async function logout() {
@@ -98,7 +99,7 @@ export async function createWork(_: FormState, f: FormData): Promise<FormState> 
     return fail({ image: 'Не удалось обработать изображение. Попробуйте другой файл.' }, f)
   }
 
-  const id = getDb().prepare(`INSERT INTO works (user_id, title, description, image, status, price) VALUES (?,?,?,?,?,?)`)
+  const id = getDb().prepare(`INSERT INTO works (user_id, title, description, image, status, price, publication) VALUES (?,?,?,?,?,?,'published')`)
     .run(user.id, title, description, name, sale.status, sale.price).lastInsertRowid
   revalidatePath('/', 'layout')
   redirect(`/works/${id}`)
