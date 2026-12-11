@@ -12,8 +12,8 @@ export const STATUS = {
 } as const
 export type Status = keyof typeof STATUS
 
-// Цвета фирменной палитры для плейсхолдера, пока нет фото (как в ArtistCarousel kronwerk-music).
-const TINTS = ['#6a2cff', '#9b3cff', '#ff5a1f', '#ff3cc8']
+// Цвета плейсхолдера карточки, пока фото не загрузилось или его нет: сепия главного фото (как палитра photo в ColorFlow).
+const TINTS = ['#7a4429', '#a8734c', '#c1885a', '#bd6a4c']
 export const tint = (i: number) => ({
   backgroundImage: `radial-gradient(80% 60% at 20% 18%,${TINTS[i % 4]}cc,transparent),radial-gradient(70% 60% at 82% 85%,${TINTS[(i + 2) % 4]}88,transparent)`,
 })

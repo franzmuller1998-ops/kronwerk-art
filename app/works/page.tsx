@@ -5,7 +5,7 @@ import WorkCard from '@/components/WorkCard'
 import Footer from '@/components/Footer'
 import { isSort, listWorks, type Sort } from '@/lib/works'
 
-export const metadata: Metadata = { title: 'Работы' }
+export const metadata: Metadata = { title: 'Галерея' }
 const SORTS: [Sort, string][] = [['new', 'Новые'], ['likes', 'Популярные'], ['views', 'Просматриваемые']]
 
 export default async function Works({ searchParams }: { searchParams: Promise<{ sort?: string; sale?: string; q?: string; page?: string }> }) {
@@ -27,7 +27,7 @@ export default async function Works({ searchParams }: { searchParams: Promise<{ 
     <div className="relative">
       <FlowBackdrop speed={0.18} intensity={0.8} vignette={1.0} />
       <main className="relative z-10 min-h-[100svh] px-6 pb-24 pt-32 md:px-10">
-        <h1 className="font-display text-5xl tracking-tight md:text-7xl">{sale ? 'Маркет' : 'Работы'}</h1>
+        <h1 className="font-display text-5xl tracking-tight md:text-7xl">{sale ? 'Маркет' : 'Галерея'}</h1>
         <p className="mt-3 text-sm text-white/70">{total} {total % 10 === 1 && total % 100 !== 11 ? 'работа' : [2, 3, 4].includes(total % 10) && ![12, 13, 14].includes(total % 100) ? 'работы' : 'работ'}{sale ? ' в продаже' : ''}</p>
         <div className="mt-8 flex flex-wrap items-center gap-2">
           <Link href={href({ sale: undefined })} className={pill(!sale)}>Все</Link>

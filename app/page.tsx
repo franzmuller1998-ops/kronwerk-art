@@ -1,7 +1,7 @@
 import Link from 'next/link'
-import HeroStatue from '@/components/HeroStatue'
-import FlowBackdrop from '@/components/FlowBackdrop'
+import ScrollLink from '@/components/ScrollLink'
 import Magnetic from '@/components/Magnetic'
+import FlowBackdrop from '@/components/FlowBackdrop'
 import WorkCard from '@/components/WorkCard'
 import WorkCarousel from '@/components/WorkCarousel'
 import Footer from '@/components/Footer'
@@ -20,30 +20,54 @@ export default async function Home() {
   const fresh = latestWorks(6)
   return (
     <div className="relative">
-      <FlowBackdrop speed={0.22} intensity={1.1} vignette={1.25} />
-
-      {/* Первый экран: hero занимает всё свободное место, панель Аукцион/Market/Community всегда помещается под ним. */}
+      {/* Переливание цветов: sticky-фон на всю страницу, как на остальных страницах. Он стоит на месте, а контент
+          скроллится поверх; на первом экране он виден сквозь растворённые верх и низ фото и под панелью с блюром. */}
+      <FlowBackdrop palette="warm" speed={0.22} intensity={0.95} vignette={0.75} />
+      {/* Первый экран: hero с фото и панель Аукцион/Market/Community под ним; вместе они всегда занимают ровно один экран. */}
       <div className="relative z-10 flex min-h-[100svh] flex-col">
       <section className="relative min-h-[460px] flex-1 overflow-hidden">
-        <HeroStatue />
-        <div className="absolute inset-0 z-10 flex flex-col items-center justify-center px-6 text-center md:items-start md:px-10 md:text-left">
-          {/* «KRONWERK Art» в одну строку; перо-подчёркивание с планом кронверка рисуется под всей фразой (слева направо). */}
-          <h1 className="kw-underline font-display w-fit whitespace-nowrap text-[12vw] leading-[.9] md:text-[6.4vw] xl:text-[7.4vw]">
-            <span className="font-extrabold uppercase tracking-[-.055em] md:tracking-[-.03em]">KRONWERK</span>
-            <span className="font-extralight tracking-[.01em]"> Art</span>
+        {/* Фото: на телефоне вертикальное (hero-main.webp), с md — горизонтальное (hero-main-desktop.webp).
+            Маска растворяет верх (фермы, дым) и низ (толпа) фото, там просвечивает переливание из FlowBackdrop;
+            середина с Давидом остаётся непрозрачной.
+            md+: фото вписано по высоте hero (рамка с пропорциями 1672×941), а не растянуто по ширине экрана, поэтому
+            оно не увеличивается и Давид всегда виден целиком. На широких экранах края фото растворяются в
+            переливании (горизонтальная маска на рамке), на узких лишнее по бокам обрезается. Рамка сдвинута вправо
+            (точка 58% фото на 58% ширины экрана), чтобы Давид не уходил под текст слева. */}
+        <div className="absolute inset-0 md:inset-auto md:left-[58%] md:top-0 md:aspect-[1672/941] md:h-full md:-translate-x-[58%] md:[mask-image:linear-gradient(to_right,transparent_0%,#000_14%,#000_86%,transparent_100%)] md:[-webkit-mask-image:linear-gradient(to_right,transparent_0%,#000_14%,#000_86%,transparent_100%)]">
+          <picture>
+            <source media="(min-width: 768px)" srcSet="/hero-main-desktop.webp" width={1672} height={941} />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/hero-main.webp" alt="" aria-hidden width={941} height={1600} fetchPriority="high" decoding="async" draggable={false}
+              className="absolute inset-0 h-full w-full select-none object-cover object-top [mask-image:linear-gradient(to_bottom,transparent_0%,#000_24%,#000_54%,transparent_86%)] [-webkit-mask-image:linear-gradient(to_bottom,transparent_0%,#000_24%,#000_54%,transparent_86%)] md:object-center md:[mask-image:linear-gradient(to_bottom,transparent_0%,#000_14%,#000_66%,transparent_98%)] md:[-webkit-mask-image:linear-gradient(to_bottom,transparent_0%,#000_14%,#000_66%,transparent_98%)]" />
+          </picture>
+        </div>
+        {/* затемнение: сверху ради шапки, снизу и слева ради текста (лёгкое, чтобы переливание оставалось видно) */}
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#050608]/60 to-transparent" />
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-[58%] bg-gradient-to-t from-[#050608]/75 via-[#050608]/40 to-transparent" />
+        <div aria-hidden className="pointer-events-none absolute inset-y-0 left-0 w-[50%] bg-gradient-to-r from-[#050608]/60 to-transparent max-md:hidden" />
+
+        <div className="absolute inset-0 z-10 flex flex-col items-start justify-end px-6 pb-9 md:px-10 md:pb-14">
+          {/* «KRONWERK» и «Art» двумя строками, как в макете; под ними перо-подчёркивание с планом кронверка (рисуется слева направо). */}
+          <h1 className="kw-underline font-display w-fit text-[11.5vw] leading-[.92] md:text-[8vw] lg:text-[6vw]">
+            <span className="block font-extrabold uppercase tracking-[-.055em] md:tracking-[-.04em]">KRONWERK</span>
+            <span className="block font-extralight tracking-[.01em]">Art</span>
             <svg aria-hidden viewBox="0 0 1000 80" fill="none">
               <path className="md:hidden" pathLength={1} d="M30 42 C220 34 470 50 700 40 C760 37 790 40 812 40 L822 86 L806 110 L846 98 L868 98 L888 126 L908 98 L930 98 L970 110 L954 86 L964 40 L990 40" />
               <path className="max-md:hidden" pathLength={1} d="M30 42 C220 34 470 50 700 40 C760 37 800 40 850 40 L855 63 L847 75 L867 69 L878 69 L888 83 L898 69 L909 69 L929 75 L921 63 L926 40 L990 40" />
             </svg>
           </h1>
-          <p className="mt-9 max-w-xs text-sm leading-relaxed text-white/70 md:mt-10 md:text-base">Там, где искусство получает признание и уходит с торгов.</p>
-          <Magnetic className="mt-8 inline-block">
-            <Link href={user ? '/studio/new' : '/register'} className="inline-flex items-center gap-3 rounded-full border border-white/70 px-7 py-2.5 text-sm transition-colors hover:border-white hover:bg-white hover:text-[#050608]">
+          <p className="mt-7 max-w-[88%] text-[4.6vw] leading-snug text-white [text-shadow:0_1px_14px_rgba(0,0,0,.7)] md:mt-8 md:max-w-md md:text-xl">Там, где искусство получает признание и уходит с торгов.</p>
+          <Magnetic className="mt-7 inline-block md:mt-9">
+            <Link href={user ? '/studio/new' : '/register'}
+              className="inline-flex w-[58vw] min-w-[200px] max-w-[280px] items-center justify-center gap-3 rounded-full bg-gradient-to-r from-[#b85a26] to-[#7d2f1b] py-4 text-[15px] font-medium text-white shadow-[0_10px_34px_-10px_rgba(184,90,38,.75)] transition-[filter,transform] duration-300 hover:brightness-110 md:w-auto md:max-w-none md:px-10 md:text-base">
               {user ? 'Опубликовать' : 'Присоединиться'} <span aria-hidden>→</span>
             </Link>
           </Magnetic>
+          <ScrollLink to="top-day" className="mt-6 flex items-center gap-3 self-center text-[15px] text-white/80 [text-shadow:0_1px_10px_rgba(0,0,0,.7)] transition-colors hover:text-white md:self-start">
+            <span aria-hidden>↓</span>Узнать больше
+          </ScrollLink>
         </div>
-        {/* едва заметная нижняя полоса, как в макете */}
+        {/* едва заметная нижняя полоса */}
         <div aria-hidden className="pointer-events-none absolute inset-x-6 bottom-0 z-30 h-px bg-white/[.12] md:inset-x-10" />
       </section>
 
@@ -69,7 +93,7 @@ export default async function Home() {
       <section id="top-day" aria-labelledby="top-title" className="relative z-10 bg-[#050608] px-6 py-20 md:px-10 md:py-28">
         <div className="flex items-end justify-between gap-6">
           <h2 id="top-title" className="font-display text-4xl tracking-tight md:text-6xl">Топ дня</h2>
-          <Link href="/works?sort=likes" className="ul text-sm text-white/80 hover:text-white">Все работы →</Link>
+          <Link href="/works?sort=likes" className="ul text-sm text-white/80 hover:text-white">Вся галерея →</Link>
         </div>
         {top.length ? (
           <>

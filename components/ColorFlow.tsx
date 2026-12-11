@@ -7,6 +7,11 @@ export const PALETTES = {
   art: ['#5a22ff', '#9b3cff', '#ff5a1f', '#ff8a1f'],
   about: ['#1d4dff', '#00d5ff', '#ff8a1f', '#7a3cff'],
   contact: ['#7a3cff', '#ff3cc8', '#ff8a1f', '#1d4dff'],
+  // Тёплая палитра главного фото (main_theme): красно-коричневый, терракота, янтарь, песочный.
+  warm: ['#a24d32', '#b85a26', '#e0902f', '#d19c71'],
+  // Приглушённая сепия, снятая с главного фото (основные цвета кадра #563925, #714429, #a8734c, #c1885a),
+  // чуть осветлённая: шейдер сильно затемняет цвета, и без этого фон получается почти чёрным. Для меню и переходов.
+  photo: ['#7a4429', '#a8734c', '#c1885a', '#e2bf98'],
 }
 type Props = { variant?: 'hero' | 'page'; palette?: keyof typeof PALETTES; colors?: string[]; speed?: number; intensity?: number; vignette?: number; fps?: number; className?: string }
 

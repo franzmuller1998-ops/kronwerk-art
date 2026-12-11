@@ -8,12 +8,14 @@ import CustomCursor from './CustomCursor'
 import { trackPage } from '@/lib/navStack'
 
 type MenuLink = { label: string; href: string; color: string; accent?: boolean; external?: boolean }
-// Бургер-меню: Войти (для вошедшего: Кабинет), Работы, Маркет, KRONWERK music. Первая (accent) ссылка всегда цветная.
+// Бургер-меню: Войти (для вошедшего: Кабинет), Галерея, Маркет, KRONWERK music. Первая (accent) ссылка всегда цветная.
+// Цвета взяты с главного фото (приглушённая сепия) и осветлены ровно настолько, чтобы читались на тёмном:
+// золотистый песок, мрамор Давида, глиняная терракота, выцветший красный плащ.
 const menuFor = (user: boolean): MenuLink[] => [
-  user ? { label: 'Кабинет', href: '/studio', color: '#ff3cc8', accent: true } : { label: 'Войти', href: '/login', color: '#ff3cc8', accent: true },
-  { label: 'Работы', href: '/works', color: '#00d5ff' },
-  { label: 'Маркет', href: '/works?sale=1', color: '#ff8a1f' },
-  { label: 'KRONWERK music', href: 'https://kronwerk-music.ru/', color: '#1d4dff', external: true },
+  user ? { label: 'Кабинет', href: '/studio', color: '#d9a56f', accent: true } : { label: 'Войти', href: '/login', color: '#d9a56f', accent: true },
+  { label: 'Галерея', href: '/works', color: '#ecd5b6' },
+  { label: 'Маркет', href: '/works?sale=1', color: '#c98457' },
+  { label: 'KRONWERK music', href: 'https://kronwerk-music.ru/', color: '#bd6a4c', external: true },
 ]
 const Logo = ({ onClick }: { onClick?: () => void }) => (
   <Link href="/" onClick={onClick} className="font-display block leading-[.95]"><b className="text-[15px] font-bold tracking-tight">KRONWERK</b><span className="block text-[15px] font-light tracking-wide">Art</span></Link>
@@ -53,7 +55,7 @@ export default function Navigation({ signedIn = false }: { signedIn?: boolean })
             Аукцион
             <span className="absolute inset-x-0 top-full mt-0.5 text-center text-[9px] uppercase tracking-[.15em] text-white/70 [text-shadow:0_0_6px_rgba(5,6,8,1),0_0_2px_rgba(5,6,8,1)]">скоро</span>
           </span>
-          <Link href="/works" className="ul hidden text-white/80 transition-opacity hover:text-white md:block">Работы</Link>
+          <Link href="/works" className="ul hidden text-white/80 transition-opacity hover:text-white md:block">Галерея</Link>
           <Link href="/works?sale=1" className="ul hidden text-white/80 transition-opacity hover:text-white md:block">Маркет</Link>
           <button aria-label="Меню" aria-expanded={open} aria-controls="site-menu" onClick={() => setOpen(true)} className="group flex h-6 w-7 flex-col justify-center gap-[5px]">
             {[0, 1, 2].map((i) => <span key={i} className="h-px w-full origin-right bg-white transition-transform group-hover:scale-x-75" />)}
@@ -63,7 +65,7 @@ export default function Navigation({ signedIn = false }: { signedIn?: boolean })
       <AnimatePresence>
         {open && (
           <motion.div id="site-menu" role="dialog" aria-modal="true" aria-label="Меню" className="fixed inset-0 z-50 bg-[#050608]" initial={{ clipPath: 'inset(0 0 100% 0)' }} animate={{ clipPath: 'inset(0 0 0% 0)' }} exit={{ clipPath: 'inset(0 0 100% 0)' }} transition={{ duration: reduceMotion ? 0 : 0.5, ease: [0.76, 0, 0.24, 1] }}>
-            <ColorFlow palette="art" colors={hover ? [hover, hover, '#7a3cff', '#00d5ff'] : undefined} className="absolute inset-0 opacity-80" />
+            <ColorFlow palette="photo" colors={hover ? [hover, hover, '#714429', '#a8734c'] : undefined} className="absolute inset-0 opacity-80" />
             <div className="relative flex h-full flex-col justify-between px-6 py-6 md:px-10">
               <div className="flex items-start justify-between"><Logo onClick={() => setOpen(false)} /><button onClick={() => setOpen(false)} className="text-[13px] tracking-widest">ЗАКРЫТЬ ✕</button></div>
               <ul className="space-y-[1vw]">

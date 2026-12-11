@@ -105,7 +105,7 @@ export default function PageTransition() {
         initial={{ y: BELOW }}
         animate={band}
       >
-        <ColorFlow palette="hero" speed={0.35} intensity={1.2} className="absolute inset-0" />
+        <ColorFlow palette="photo" speed={0.35} intensity={1.2} className="absolute inset-0" />
       </motion.div>
     </>
   )
