@@ -1,3 +1,9 @@
+/** Допустимые сроки пригласительной ссылки, в днях (клиентобезопасно: используется и в форме админки). */
+export const INVITE_DAYS = [1, 3, 7, 14, 30] as const
+
+/** Дата и время в часовом поясе сайта (SITE_TZ). Использовать в серверных компонентах и передавать клиенту строкой. */
+export const dateTime = (unix: number) =>
+  new Intl.DateTimeFormat('ru-RU', { dateStyle: 'medium', timeStyle: 'short', timeZone: process.env.SITE_TZ ?? 'Europe/Moscow' }).format(unix * 1000)
 export const rub = (n: number) => `${new Intl.NumberFormat('ru-RU').format(n).replace(/\u00a0/g, ' ')} ₽`
 
 /** 12400 → 12.4K, 1250000 → 1.3M */

@@ -1,6 +1,12 @@
 import { notFound, redirect } from 'next/navigation'
 import { currentUser, type SessionUser } from './auth'
 
+/** Текущий админ или null: для route handlers, где нужен ответ 404, а не redirect. */
+export async function getAdmin(): Promise<SessionUser | null> {
+  const user = await currentUser()
+  return user && user.role === 'admin' ? user : null
+}
+
 /**
  * Единая серверная проверка доступа администратора. Вызывать в layout/страницах /admin И в начале каждого
  * админского Server Action (layout Server Actions не защищает).

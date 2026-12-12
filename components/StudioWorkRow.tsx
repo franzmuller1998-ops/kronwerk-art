@@ -18,6 +18,7 @@ export default function StudioWorkRow({ w }: { w: Work }) {
       </Link>
       <div className="min-w-[140px] flex-1">
         <Link href={`/works/${w.id}`} className="font-display ul text-lg tracking-tight">{w.title}</Link>
+        {w.publication === 'hidden' && <span className="ml-3 rounded-full border border-[#ff9a9a]/50 px-2.5 py-0.5 align-middle text-[10px] tracking-[.2em] text-[#ff9a9a]" title="Работа не показывается на сайте">СКРЫТО</span>}
         <p className="mt-1 text-xs text-white/60">♥ {compact(w.likes_count)} · 👁 {compact(w.views_count)}</p>
       </div>
       <form action={action} className="flex flex-wrap items-center gap-2">

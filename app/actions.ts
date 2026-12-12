@@ -7,9 +7,8 @@ import { revalidatePath } from 'next/cache'
 import { createSession, currentUser, destroySession } from '@/lib/auth'
 import { getDb, UPLOAD_DIR } from '@/lib/db'
 import { clientIp, rateLimit } from '@/lib/rate'
-import { HANDLE_RE, MAX_IMAGE_BYTES, MIN_PASSWORD, normalizeTelegram, safeNext, sniffImage, str } from '@/lib/validate'
+import { HANDLE_RE, MAX_IMAGE_BYTES, MIN_PASSWORD, normalizeTelegram, parseSale, safeNext, sniffImage, str } from '@/lib/validate'
 import { hashPassword, verifyPassword } from '@/lib/password.mjs'
-import { STATUS, type Status } from '@/lib/format'
 import { compressToWebp, FULL_IMAGE, THUMB_IMAGE } from '@/lib/image'
 
 export type FormState = { errors?: Record<string, string>; values?: Record<string, string>; message?: string } | null
@@ -61,15 +60,6 @@ export async function logout() {
 }
 
 // ───────── работы ─────────
-function parseSale(f: FormData, e: Record<string, string>) {
-  const status = str(f, 'status') as Status
-  if (!(status in STATUS)) { e.status = 'Выберите статус'; return { status: 'not_for_sale' as Status, price: null } }
-  if (status === 'not_for_sale') return { status, price: null }
-  const price = Math.round(Number(String(f.get('price') ?? '').replace(/\s/g, '')))
-  if (!Number.isFinite(price) || price < 100 || price > 50_000_000) e.price = 'Укажите цену в рублях: от 100 до 50 000 000'
-  return { status, price }
-}
-
 export async function createWork(_: FormState, f: FormData): Promise<FormState> {
   const user = await currentUser()
   if (!user) redirect('/login?next=/studio/new')

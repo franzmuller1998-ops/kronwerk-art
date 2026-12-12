@@ -1,5 +1,5 @@
 import { getDb } from './db'
-import type { Publication, Status } from './format'
+import { STATUS, type Publication, type Status } from './format'
 
 export type Work = {
   id: number; user_id: number; title: string; description: string; technique: string; year: number | null
@@ -37,3 +37,23 @@ export const getArtist = (handle: string) =>
     | { id: number; handle: string; name: string; bio: string; created_at: number } | undefined
 
 export const getContact = (userId: number) => (getDb().prepare('SELECT contact FROM users WHERE id = ?').get(userId) as { contact: string } | undefined)?.contact ?? ''
+
+/** Список для админки: все работы, в том числе скрытые. Поиск по названию, автору, нику или номеру работы. */
+export function adminListWorks({ q = '', pub = '', status = '', page = 1, limit = 30 }: { q?: string; pub?: string; status?: string; page?: number; limit?: number }) {
+  const where: string[] = []
+  const args: (string | number)[] = []
+  if (pub === 'published' || pub === 'hidden') { where.push('w.publication = ?'); args.push(pub) }
+  if (Object.prototype.hasOwnProperty.call(STATUS, status)) { where.push('w.status = ?'); args.push(status) }
+  if (q) {
+    const like = `%${q.replace(/[\\%_]/g, '\\$&')}%`
+    const parts = [`w.title LIKE ? ESCAPE '\\'`, `u.name LIKE ? ESCAPE '\\'`, `u.handle LIKE ? ESCAPE '\\'`]
+    args.push(like, like, like)
+    if (/^\d{1,9}$/.test(q)) { parts.push('w.id = ?'); args.push(Number(q)) }
+    where.push(`(${parts.join(' OR ')})`)
+  }
+  const w = where.length ? ` WHERE ${where.join(' AND ')}` : ''
+  const db = getDb()
+  const total = (db.prepare(`SELECT COUNT(*) c FROM works w JOIN users u ON u.id = w.user_id${w}`).get(...args) as { c: number }).c
+  const items = db.prepare(`${SELECT}${w} ORDER BY ${ORDER.new} LIMIT ? OFFSET ?`).all(...args, limit, (page - 1) * limit) as Work[]
+  return { items, total, pages: Math.max(1, Math.ceil(total / limit)) }
+}

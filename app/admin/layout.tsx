@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import type { Metadata } from 'next'
 import { logout } from '@/app/actions'
+import AdminNav from '@/components/admin/AdminNav'
 import { requireAdmin } from '@/lib/admin'
 
 export const metadata: Metadata = { title: 'Админ-панель', robots: { index: false, follow: false } }
@@ -17,7 +18,8 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           <form action={logout}><button className="ul hover:text-white">ВЫЙТИ</button></form>
         </div>
       </header>
-      <main className="pt-10">{children}</main>
+      <AdminNav />
+      <main className="pt-6">{children}</main>
     </div>
   )
 }
