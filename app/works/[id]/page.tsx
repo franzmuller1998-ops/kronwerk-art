@@ -16,7 +16,7 @@ type Props = { params: Promise<{ id: string }> }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const w = getWork(Number((await params).id))
-  if (!w || w.publication === 'hidden') return {}
+  if (!w || w.publication === 'hidden' || w.author_banned_at) return {}
   return { title: `${w.title}: ${w.author_name}`, description: w.description.slice(0, 160) || `Работа художника ${w.author_name} на KRONWERK Art`, openGraph: { images: w.image ? [`/uploads/${w.image}.webp`] : [] } }
 }
 
@@ -24,8 +24,9 @@ export default async function WorkPage({ params }: Props) {
   const w = getWork(Number((await params).id))
   if (!w) notFound()
   const user = await currentUser()
-  // скрытую работу видят только автор и администратор
-  if (w.publication === 'hidden' && user?.id !== w.user_id && user?.role !== 'admin') notFound()
+  // скрытую работу и работу заблокированного автора видят только администратор (скрытую ещё и автор)
+  const hidden = w.publication === 'hidden', blocked = !!w.author_banned_at
+  if ((hidden || blocked) && user?.id !== w.user_id && user?.role !== 'admin') notFound()
   const mine = user?.id === w.user_id
   const forSale = w.status === 'available' || w.status === 'reserved'
   return (
@@ -41,7 +42,7 @@ export default async function WorkPage({ params }: Props) {
         </div>
 
         <div className="md:sticky md:top-28 md:self-start">
-          {w.publication === 'hidden' && <p className="mb-3 text-xs tracking-[.2em] text-[#ff9a9a]">СКРЫТО С ПУБЛИЧНОГО САЙТА</p>}
+          {(hidden || blocked) && <p className="mb-3 text-xs tracking-[.2em] text-[#ff9a9a]">{blocked ? 'АВТОР ЗАБЛОКИРОВАН: РАБОТА НЕ ПОКАЗЫВАЕТСЯ НА САЙТЕ' : 'СКРЫТО С ПУБЛИЧНОГО САЙТА'}</p>}
           <h1 className="font-display text-4xl leading-tight tracking-tight md:text-5xl">{w.title}</h1>
           <p className="mt-3 text-base text-white/80">
             <Link href={`/artists/${w.author_handle}`} className="ul">{w.author_name}</Link>
@@ -72,7 +73,7 @@ export default async function WorkPage({ params }: Props) {
           <a href={`mailto:kronwerk-art@gmail.com?subject=${encodeURIComponent(`Жалоба на работу #${w.id}`)}`} className="ul mt-10 inline-block text-xs text-white/40 hover:text-white/70">Пожаловаться на работу</a>
         </div>
       </main>
-      {!mine && w.publication === 'published' && <ViewTracker workId={w.id} />}
+      {!mine && !hidden && !blocked && <ViewTracker workId={w.id} />}
       <Footer />
     </div>
   )

@@ -6,6 +6,7 @@ const LINKS = [
   { href: '/admin', label: 'Обзор', exact: true },
   { href: '/admin/works', label: 'Произведения', exact: false },
   { href: '/admin/artists', label: 'Художники', exact: false },
+  { href: '/admin/users', label: 'Пользователи', exact: false },
 ]
 
 export default function AdminNav() {

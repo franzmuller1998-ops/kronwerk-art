@@ -31,7 +31,7 @@ export default async function AdminArtist({ params }: { params: Promise<{ id: st
             <p className="text-sm text-white/60">Всего {a.works_total}{a.works_hidden ? `, из них скрыто ${a.works_hidden}` : ''}.</p>
             <div className="mt-3 flex flex-wrap gap-6 text-xs tracking-[.2em]">
               <Link href={`/admin/works?q=${encodeURIComponent(a.handle)}`} className="ul text-white/70 hover:text-white">РАБОТЫ В АДМИНКЕ</Link>
-              <Link href={`/artists/${a.handle}`} className="ul text-white/70 hover:text-white">ПРОФИЛЬ НА САЙТЕ</Link>
+              {a.banned_at ? <span className="text-white/40">ПРОФИЛЬ СКРЫТ: ПОЛЬЗОВАТЕЛЬ ЗАБЛОКИРОВАН</span> : <Link href={`/artists/${a.handle}`} className="ul text-white/70 hover:text-white">ПРОФИЛЬ НА САЙТЕ</Link>}
             </div>
           </section>
           <section>

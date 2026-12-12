@@ -55,7 +55,7 @@ export default async function AdminArtists({ searchParams }: Props) {
                 <p className={`min-w-[150px] text-xs ${st.cls}`}>{st.text}</p>
                 <div className="flex items-center gap-5 text-xs tracking-[.2em]">
                   <Link href={`/admin/artists/${a.id}`} className="text-white/70 transition-colors hover:text-white">ПРАВКА</Link>
-                  <Link href={`/artists/${a.handle}`} className="text-white/50 transition-colors hover:text-white">НА САЙТЕ</Link>
+                  {!a.banned_at && <Link href={`/artists/${a.handle}`} className="text-white/50 transition-colors hover:text-white">НА САЙТЕ</Link>}
                 </div>
               </li>
             )

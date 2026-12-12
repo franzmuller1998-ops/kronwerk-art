@@ -12,7 +12,7 @@ export async function POST(_: Request, { params }: { params: Promise<{ id: strin
   if (BOT.test((await headers()).get('user-agent') ?? '')) return Response.json({ counted: false })
   if (!rateLimit(`view:${await clientIp()}`, 120, 60_000)) return Response.json({ counted: false }, { status: 429 })
   const id = Number((await params).id), db = getDb()
-  const work = db.prepare('SELECT user_id FROM works WHERE id = ? AND publication = \'published\'').get(id) as { user_id: number } | undefined
+  const work = db.prepare('SELECT w.user_id FROM works w JOIN users u ON u.id = w.user_id WHERE w.id = ? AND w.publication = \'published\' AND u.banned_at IS NULL').get(id) as { user_id: number } | undefined
   if (!work) return Response.json({ error: 'not_found' }, { status: 404 })
   const user = await currentUser()
   if (user?.id === work.user_id) return Response.json({ counted: false })

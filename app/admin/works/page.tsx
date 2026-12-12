@@ -57,6 +57,7 @@ export default async function AdminWorks({ searchParams }: Props) {
               <div className="min-w-[120px] text-xs leading-relaxed">
                 <p className="text-white/80">{STATUS[w.status]}{w.price ? `: ${rub(w.price)}` : ''}</p>
                 <p className={w.publication === 'hidden' ? 'text-[#ff9a9a]' : 'text-white/50'}>{PUBLICATION[w.publication]}</p>
+                {w.author_banned_at && <p className="text-[#ff9a9a]">Автор заблокирован</p>}
               </div>
               <div className="flex items-center gap-5">
                 <PublicationButton id={w.id} publication={w.publication} />

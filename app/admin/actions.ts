@@ -5,14 +5,13 @@ import { redirect } from 'next/navigation'
 import { revalidatePath } from 'next/cache'
 import type { FormState } from '@/app/actions'
 import { requireAdmin } from '@/lib/admin'
-import { dayKey, getDb, UPLOAD_DIR } from '@/lib/db'
+import { getDb, UPLOAD_DIR } from '@/lib/db'
+import { resetTop } from '@/lib/top'
 import { parseSale, str } from '@/lib/validate'
 
 // ВАЖНО: каждое действие начинается с requireAdmin(): layout Server Actions не защищает.
 
 const refresh = () => revalidatePath('/', 'layout')
-/** Сбрасывает снимок «Топа дня»: при следующем показе он пересчитается и не будет без скрытой работы. */
-const resetTop = () => getDb().prepare('DELETE FROM top_daily WHERE day = ?').run(dayKey())
 
 /** Скрыть работу с публичного сайта или снова опубликовать. Статус продажи не меняется. */
 export async function adminSetPublication(f: FormData) {

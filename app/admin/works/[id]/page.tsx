@@ -42,7 +42,7 @@ export default async function AdminWork({ params }: { params: Promise<{ id: stri
             <h2 className="mb-4 text-xs uppercase tracking-[.2em] text-white/60">Публикация</h2>
             <p className="mb-4 text-sm text-white/60">
               Сейчас: <span className={hidden ? 'text-[#ff9a9a]' : 'text-white'}>{PUBLICATION[w.publication]}</span>.
-              {hidden ? ' Работа не видна на сайте. Её видят только автор и администратор.' : ' Работа видна всем.'}
+              {hidden ? ' Работа не видна на сайте. Её видят только автор и администратор.' : w.author_banned_at ? ' Автор заблокирован, поэтому работа не видна на сайте. После разблокировки она вернётся.' : ' Работа видна всем.'}
             </p>
             <div className="flex flex-wrap items-center gap-6">
               <PublicationButton id={w.id} publication={w.publication} />
